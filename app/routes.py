@@ -1,22 +1,111 @@
-from flask import Blueprint, jsonify
-from app.models import Incident
+from flask import Blueprint, jsonify, request
+
+from app.models import (
+    Incident,
+    Annotation,
+    Tag
+)
+
+from app import db
 
 main = Blueprint('main', __name__)
+
 
 @main.route('/')
 def home():
     return "Rail Safety Platform Running"
 
-@main.route('/incidents')
-def incidents():
-    sample_data = [
-        {
-            "id": 1,
-            "title": "Chatsworth Collision",
-            "location": "California",
-            "description": "Human error and signaling failure."
-        }
-    ]
 
-    return jsonify(sample_data)
+# GET all incidents
+@main.route('/incidents', methods=['GET'])
+def get_incidents():
 
+    incidents = Incident.query.all()
+
+    return jsonify([
+        incident.to_dict()
+        for incident in incidents
+    ])
+
+
+# POST new incident
+@main.route('/incidents', methods=['POST'])
+def add_incident():
+
+    data = request.get_json()
+
+    incident = Incident(
+        title=data['title'],
+        location=data.get('location'),
+        description=data.get('description')
+    )
+
+    # Add tags if provided
+    tag_names = data.get('tags', [])
+
+    for name in tag_names:
+
+        tag = Tag.query.filter_by(name=name).first()
+
+        if not tag:
+            tag = Tag(name=name)
+
+        incident.tags.append(tag)
+
+    db.session.add(incident)
+    db.session.commit()
+
+    return jsonify({
+        "message": "Incident added successfully"
+    })
+
+
+# POST annotation
+@main.route('/annotations', methods=['POST'])
+def add_annotation():
+
+    data = request.get_json()
+
+    annotation = Annotation(
+        incident_id=data['incident_id'],
+        note=data['note']
+    )
+
+    db.session.add(annotation)
+    db.session.commit()
+
+    return jsonify({
+        "message": "Annotation added successfully"
+    })
+
+
+# SEARCH incidents
+@main.route('/search', methods=['GET'])
+def search_incidents():
+
+    query = request.args.get('q')
+
+    results = Incident.query.filter(
+        Incident.title.ilike(f'%{query}%')
+    ).all()
+
+    return jsonify([
+        incident.to_dict()
+        for incident in results
+    ])
+
+
+# FILTER by location
+@main.route('/filter/location', methods=['GET'])
+def filter_location():
+
+    location = request.args.get('location')
+
+    results = Incident.query.filter_by(
+        location=location
+    ).all()
+
+    return jsonify([
+        incident.to_dict()
+        for incident in results
+    ])
