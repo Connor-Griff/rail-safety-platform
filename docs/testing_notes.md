@@ -101,3 +101,17 @@ Correct filtered results returned.
 
 ### Status
 PASS
+
+## 6. Frontend Interface Tests
+
+### Incident Submission Form
+Result: PASS
+
+### Search Bar
+Result: PASS
+
+### Dynamic Results Display
+Result: PASS
+
+### Flask Frontend Rendering
+Result: PASS
