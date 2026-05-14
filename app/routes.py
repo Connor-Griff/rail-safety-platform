@@ -1,4 +1,4 @@
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify, request, render_template
 
 from app.models import (
     Incident,
@@ -13,7 +13,7 @@ main = Blueprint('main', __name__)
 
 @main.route('/')
 def home():
-    return "Rail Safety Platform Running"
+    return render_template('index.html')
 
 
 # GET all incidents

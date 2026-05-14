@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <title>Rail Safety Platform</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+</head>
+
+<body class="bg-light">
+
+<div class="container mt-5">
+
+    <h1 class="mb-4">
+        Rail Safety Incident Platform
+    </h1>
+
+    <!-- SEARCH BAR -->
+
+    <div class="card p-3 mb-4">
+
+        <h3>Search Incidents</h3>
+
+        <input
+            type="text"
+            id="searchInput"
+            class="form-control mb-2"
+            placeholder="Search by title..."
+        >
+
+        <button
+            class="btn btn-primary"
+            onclick="searchIncidents()"
+        >
+            Search
+        </button>
+
+    </div>
+
+
+    <!-- INCIDENT FORM -->
+
+    <div class="card p-3 mb-4">
+
+        <h3>Add Incident</h3>
+
+        <input
+            type="text"
+            id="title"
+            class="form-control mb-2"
+            placeholder="Incident Title"
+        >
+
+        <input
+            type="text"
+            id="location"
+            class="form-control mb-2"
+            placeholder="Location"
+        >
+
+        <textarea
+            id="description"
+            class="form-control mb-2"
+            placeholder="Description"
+        ></textarea>
+
+        <input
+            type="text"
+            id="tags"
+            class="form-control mb-2"
+            placeholder="Tags separated by commas"
+        >
+
+        <button
+            class="btn btn-success"
+            onclick="submitIncident()"
+        >
+            Submit Incident
+        </button>
+
+    </div>
+
+
+    <!-- RESULTS -->
+
+    <div class="card p-3">
+
+        <h3>Incident Results</h3>
+
+        <div id="results"></div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+async function loadIncidents() {
+
+    const response = await fetch('/incidents');
+
+    const incidents = await response.json();
+
+    displayResults(incidents);
+}
+
+
+function displayResults(incidents) {
+
+    const resultsDiv = document.getElementById('results');
+
+    resultsDiv.innerHTML = '';
+
+    incidents.forEach(incident => {
+
+        resultsDiv.innerHTML += `
+            <div class="border p-2 mb-2">
+
+                <h5>${incident.title}</h5>
+
+                <p><strong>Location:</strong> ${incident.location}</p>
+
+                <p>${incident.description}</p>
+
+                <p>
+                    <strong>Tags:</strong>
+                    ${incident.tags.join(', ')}
+                </p>
+
+            </div>
+        `;
+    });
+}
+
+
+async function searchIncidents() {
+
+    const query =
+        document.getElementById('searchInput').value;
+
+    const response =
+        await fetch(`/search?q=${query}`);
+
+    const results = await response.json();
+
+    displayResults(results);
+}
+
+
+async function submitIncident() {
+
+    const title =
+        document.getElementById('title').value;
+
+    const location =
+        document.getElementById('location').value;
+
+    const description =
+        document.getElementById('description').value;
+
+    const tags =
+        document.getElementById('tags')
+        .value
+        .split(',');
+
+    await fetch('/incidents', {
+
+        method: 'POST',
+
+        headers: {
+            'Content-Type': 'application/json'
+        },
+
+        body: JSON.stringify({
+            title,
+            location,
+            description,
+            tags
+        })
+
+    });
+
+    loadIncidents();
+}
+
+
+loadIncidents();
+
+</script>
+
+</body>
+</html>
