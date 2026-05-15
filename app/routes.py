@@ -79,15 +79,19 @@ def add_annotation():
     })
 
 
-# SEARCH incidents
+# SEARCH incidents by title, description, or tags
 @main.route('/search', methods=['GET'])
 def search_incidents():
 
     query = request.args.get('q')
 
-    results = Incident.query.filter(
-        Incident.title.ilike(f'%{query}%')
-    ).all()
+    results = Incident.query.join(Incident.tags).filter(
+        db.or_(
+            Incident.title.ilike(f'%{query}%'),
+            Incident.description.ilike(f'%{query}%'),
+            Tag.name.ilike(f'%{query}%')
+        )
+    ).distinct().all()
 
     return jsonify([
         incident.to_dict()

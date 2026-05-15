@@ -1,6 +1,5 @@
 from app import db
 
-
 # Association table for many-to-many relationship
 incident_tags = db.Table(
     'incident_tags',
@@ -23,10 +22,7 @@ class Incident(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
 
-    title = db.Column(
-        db.String(200),
-        nullable=False
-    )
+    title = db.Column(db.String(200), nullable=False)
 
     location = db.Column(db.String(200))
 
@@ -38,10 +34,11 @@ class Incident(db.Model):
         lazy=True
     )
 
+    # MANY TO MANY TAG RELATIONSHIP
     tags = db.relationship(
         'Tag',
         secondary=incident_tags,
-        backref='incidents'
+        backref=db.backref('incidents', lazy=True)
     )
 
     def to_dict(self):
@@ -51,16 +48,15 @@ class Incident(db.Model):
             "title": self.title,
             "location": self.location,
             "description": self.description,
+
+            # Include tags in JSON
             "tags": [tag.name for tag in self.tags]
         }
 
 
 class Annotation(db.Model):
 
-    id = db.Column(
-        db.Integer,
-        primary_key=True
-    )
+    id = db.Column(db.Integer, primary_key=True)
 
     incident_id = db.Column(
         db.Integer,
@@ -68,10 +64,7 @@ class Annotation(db.Model):
         nullable=False
     )
 
-    note = db.Column(
-        db.Text,
-        nullable=False
-    )
+    note = db.Column(db.Text, nullable=False)
 
     def to_dict(self):
 
@@ -84,10 +77,7 @@ class Annotation(db.Model):
 
 class Tag(db.Model):
 
-    id = db.Column(
-        db.Integer,
-        primary_key=True
-    )
+    id = db.Column(db.Integer, primary_key=True)
 
     name = db.Column(
         db.String(100),

@@ -12,18 +12,23 @@ The platform is strictly analytical and does not connect to live railway systems
 
 ## Core Features
 
--Case Study Repository with Full-Text Search
--Incident Annotation and HCI Classification
--Alert & Interface Simulation Module
--Risk Assessment and Metrics Dashboard
--Automated Report Generation
+- Incident database
+- Search functionality
+- Tagging system
+- Annotation support
+- REST API
+- Minimal frontend interface
 
 ---
 
 ## Technical Stack
 
-- Python (Flask or DJango)
+- Python 3
+- Flask
 - PortgreSQL
+- HTML/CSS/JavaScript
+- Bootstrap
+- Git/GitHub
 - Cloud Object Storage (S3-compatible)
 - Heroku Deployment
 - VirtualBox Linux Development Enviorment
